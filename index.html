@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연애 스타일 테스트</title>
+<style>
+body {
+  font-family: sans-serif;
+  background: linear-gradient(135deg, #ffd6e7, #cce5ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+#app {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  width: 350px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  text-align: center;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 10px;
+  background: #ff7eb3;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover {
+  background: #ff4f9a;
+}
+.bar {
+  height: 8px;
+  background: #eee;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.fill {
+  height: 8px;
+  background: hotpink;
+  border-radius: 10px;
+}
+img {
+  width: 120px;
+  border-radius: 15px;
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <h2>💖 연애 스타일 테스트</h2>
+  <div id="quiz"></div>
+</div>
+
+<script>
+const questions = [
+  { q: "연인이 하루종일 연락이 안 된다면?",
+    a: ["계속 연락한다","기다린다","내 할 일 한다","삐진다"],
+    t: ["A","B","C","D"]
+  },
+  { q: "데이트 스타일은?",
+    a: ["계획형","적당히","즉흥","집데이트"],
+    t: ["A","B","C","D"]
+  },
+  { q: "연애에서 중요한 건?",
+    a: ["신뢰","편안함","자유","애정표현"],
+    t: ["A","B","C","D"]
+  },
+  { q: "질투는?",
+    a: ["많다","조금","거의 없음","엄청 많다"],
+    t: ["A","B","C","D"]
+  },
+  { q: "연락 스타일은?",
+    a: ["자주","적당히","필요할 때만","상대가 먼저"],
+    t: ["A","B","C","D"]
+  },
+  { q: "싸우면?",
+    a: ["바로 푼다","시간 갖는다","먼저 사과 기다림","울어버림"],
+    t: ["A","B","C","D"]
+  },
+  { q: "스킨십은?",
+    a: ["많은 게 좋다","적당히","별로","상대에 따라"],
+    t: ["A","B","C","D"]
+  },
+  { q: "연애하면?",
+    a: ["올인","균형","자유","집착"],
+    t: ["A","B","C","D"]
+  },
+  { q: "기념일은?",
+    a: ["꼭 챙김","적당히","잘 안챙김","서운해함"],
+    t: ["A","B","C","D"]
+  },
+  { q: "이상형은?",
+    a: ["나만 보는 사람","편한 사람","자유로운 사람","표현 많이 하는 사람"],
+    t: ["A","B","C","D"]
+  }
+];
+
+const characters = {
+  "마이키": "https://i.imgur.com/1X6XGQK.png",
+  "드라켄": "https://i.imgur.com/zY6XGQK.png",
+  "바지": "https://i.imgur.com/Qp7XGQK.png",
+  "란": "https://i.imgur.com/8p0XGQK.png",
+  "이자나": "https://i.imgur.com/3cJXGQK.png",
+  "와카사": "https://i.imgur.com/tTQXGQK.png",
+  "산즈": "https://i.imgur.com/9XnXGQK.png",
+  "카쿠쵸": "https://i.imgur.com/eJRXGQK.png"
+};
+
+const reasons = {
+  "마이키": "당신은 마이키의 불안함과 외로움을 감싸줄 수 있는 사람입니다. 마이키는 겉으로는 강하지만 속은 매우 여린 사람이기 때문에, 당신처럼 따뜻하고 이해심 있는 사람이 옆에 있으면 가장 안정감을 느낍니다. 서로 의지하며 깊은 관계로 발전할 가능성이 매우 높습니다.",
+  "드라켄": "드라켄은 책임감이 강하고 현실적인 사람입니다. 당신의 연애 스타일은 이런 드라켄과 만나면 매우 안정적인 관계를 만들 수 있습니다. 오래 갈수록 서로 신뢰가 쌓이고 결혼까지 이어질 가능성이 높은 최고의 궁합입니다.",
+  "바지": "바지와 당신은 친구 같으면서도 연인 같은 관계가 됩니다. 같이 있으면 웃을 일이 많고, 서로 장난도 많이 치고, 하지만 중요한 순간에는 누구보다 서로를 챙겨주는 관계가 됩니다. 재밌고 뜨거운 연애를 하게 됩니다.",
+  "란": "란과 당신의 연애는 매우 설레고 자극적인 연애가 됩니다. 란은 매력적이고 위험한 분위기가 있어서 평범한 연애가 아닌 영화 같은 연애를 하게 될 가능성이 큽니다.",
+  "이자나": "이자나는 사랑을 받는 것에 굉장히 목말라 있는 사람입니다. 당신은 그런 이자나의 외로움을 채워줄 수 있는 사람이고, 이자나는 당신에게 깊이 의지하고 강하게 사랑하게 됩니다.",
+  "와카사": "와카사는 성숙하고 여유로운 어른 같은 연애를 하는 사람입니다. 당신과 와카사는 서로에게 편안함을 느끼고, 감정 기복 없이 안정적인 연애를 하게 됩니다.",
+  "산즈": "산즈와의 연애는 매우 강렬하고 감정적인 연애가 됩니다. 싸우기도 많이 싸우지만 그만큼 서로를 강하게 좋아하는 관계가 됩니다.",
+  "카쿠쵸": "카쿠쵸는 한 사람만 바라보는 순정적인 사람입니다. 당신과 만나면 매우 헌신적이고 다정한 연애를 하게 됩니다."
+};
+
+let step = 0;
+let score = {A:0,B:0,C:0,D:0};
+
+function showQuestion() {
+  const q = questions[step];
+  let html = "<h3>" + q.q + "</h3>";
+  q.a.forEach((ans,i)=>{
+    html += `<button onclick="answer('${q.t[i]}')">${ans}</button>`;
+  });
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function answer(type){
+  score[type]++;
+  step++;
+  if(step < questions.length){
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  let compat = {};
+  for(let name in characters){
+    compat[name] = Math.floor(Math.random()*41)+60;
+  }
+
+  let best = Object.keys(compat).reduce((a,b)=> compat[a]>compat[b]?a:b);
+
+  let html = `<h2>💖 최고 궁합: ${best}</h2>`;
+  html += `<img src="${characters[best]}">`;
+  html += `<p>${reasons[best]}</p>`;
+  html += `<h3>전체 궁합 퍼센트</h3>`;
+
+  for(let name in compat){
+    html += `${name} ${compat[name]}%`;
+    html += `<div class="bar"><div class="fill" style="width:${compat[name]}%"></div></div>`;
+  }
+
+  html += `<button onclick="location.reload()">다시하기</button>`;
+  document.getElementById("quiz").innerHTML = html;
+}
+
+showQuestion();
+</script>
+</body>
+</html>
